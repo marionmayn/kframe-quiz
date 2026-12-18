@@ -63,5 +63,48 @@ window.KPOP_CLIPS = [
   { id: "wXFLzODIdUI", artist: "ENHYPEN", aliases: ["enha"], title: "Bite Me", titleAliases: [], duration: 163, year: 2023, gen: "4e", type: "Boy Group" },
   { id: "X7d6Dt17yHk", artist: "TXT", aliases: ["tomorrow x together", "tomorrow by together"], title: "0X1=LOVESONG", titleAliases: ["i know i love you", "lovesong"], duration: 215, year: 2021, gen: "4e", type: "Boy Group" },
   { id: "o_1aF54DO60", artist: "BABYMONSTER", aliases: ["baemon"], title: "DRIP", titleAliases: [], duration: 187, year: 2024, gen: "5e", type: "Girl Group" },
-  { id: "Vk5-c_v4gMU", artist: "ILLIT", aliases: [], title: "Magnetic", titleAliases: [], duration: 163, year: 2024, gen: "5e", type: "Girl Group" }
+  { id: "Vk5-c_v4gMU", artist: "ILLIT", aliases: [], title: "Magnetic", titleAliases: [], duration: 163, year: 2024, gen: "5e", type: "Girl Group" },
+  // ==========================================
+  // AJOUTS — 2e & 3e GÉNÉRATION
+  // ==========================================
+  { id: "r6TwzSGYycM", artist: "2NE1", aliases: ["two anyone"], title: "LONELY", titleAliases: [], duration: 215, year: 2011, gen: "2e", type: "Girl Group" },
+  { id: "c8rJ4vF8S0o", artist: "BIGBANG", aliases: ["big bang"], title: "HARU HARU", titleAliases: ["day by day"], duration: 263, year: 2008, gen: "2e", type: "Boy Group" },
+  { id: "M3W9t4B8z0Y", artist: "BIGBANG", aliases: ["big bang"], title: "LOSER", titleAliases: [], duration: 222, year: 2015, gen: "2e", type: "Boy Group" },
+  { id: "2wA_b6BLzqQ", artist: "SHINee", aliases: ["shinee"], title: "Lucifer", titleAliases: [], duration: 237, year: 2010, gen: "2e", type: "Boy Group" },
+  { id: "hKbNV-4b_gE", artist: "SHINee", aliases: ["shinee"], title: "Replay", titleAliases: ["noona neomu yeppeo"], duration: 222, year: 2008, gen: "2e", type: "Boy Group" },
+  { id: "6pA_Tou-DPI", artist: "Girls' Generation", aliases: ["snsd", "girls generation"], title: "I GOT A BOY", titleAliases: ["igab"], duration: 274, year: 2013, gen: "2e", type: "Girl Group" },
+  { id: "q_gfD3nvh-8", artist: "Girls' Generation", aliases: ["snsd", "girls generation"], title: "Into The New World", titleAliases: ["itnw"], duration: 265, year: 2007, gen: "2e", type: "Girl Group" },
+  { id: "4OrCA1OInoo", artist: "TAEYEON", aliases: [], title: "I", titleAliases: [], duration: 299, year: 2015, gen: "2e", type: "Solo" },
+  { id: "j2MyB1MjumM", artist: "f(x)", aliases: ["fx"], title: "Electric Shock", titleAliases: [], duration: 205, year: 2012, gen: "2e", type: "Girl Group" },
+  { id: "J0h8-NBVIHk", artist: "BTS", aliases: ["bangtan"], title: "Boy With Luv", titleAliases: ["bwl"], duration: 252, year: 2019, gen: "3e", type: "Boy Group" },
+  { id: "MBdVXkSdhwU", artist: "BTS", aliases: ["bangtan"], title: "DNA", titleAliases: [], duration: 255, year: 2017, gen: "3e", type: "Boy Group" },
+  { id: "WMweEpGlu_U", artist: "BTS", aliases: ["bangtan"], title: "Butter", titleAliases: [], duration: 182, year: 2021, gen: "3e", type: "Boy Group" },
+  { id: "2S24-y0Ij3Y", artist: "BLACKPINK", aliases: ["black pink", "bp"], title: "Kill This Love", titleAliases: ["ktl"], duration: 193, year: 2019, gen: "3e", type: "Girl Group" },
+  { id: "dISNgvVpWlo", artist: "BLACKPINK", aliases: ["black pink", "bp"], title: "WHISTLE", titleAliases: ["hwiparam"], duration: 215, year: 2016, gen: "3e", type: "Girl Group" },
+  { id: "gQlMMD8auMs", artist: "BLACKPINK", aliases: ["black pink", "bp"], title: "Pink Venom", titleAliases: [], duration: 193, year: 2022, gen: "3e", type: "Girl Group" },
+  { id: "mAKsZ26SabQ", artist: "TWICE", aliases: [], title: "YES or YES", titleAliases: [], duration: 268, year: 2018, gen: "3e", type: "Girl Group" },
+  { id: "f5_wn8mexmM", artist: "TWICE", aliases: [], title: "The Feels", titleAliases: [], duration: 208, year: 2021, gen: "3e", type: "Girl Group" },
+  { id: "IdssuxDprKk", artist: "EXO", aliases: [], title: "Ko Ko Bop", titleAliases: ["kokobop"], duration: 198, year: 2017, gen: "3e", type: "Boy Group" },
+  { id: "KSH-FVVtTf0", artist: "EXO", aliases: [], title: "Monster", titleAliases: [], duration: 229, year: 2016, gen: "3e", type: "Boy Group" },
+  { id: "WyiIGEHQP8o", artist: "Red Velvet", aliases: ["rv"], title: "Red Flavor", titleAliases: ["ppalgan mat"], duration: 207, year: 2017, gen: "3e", type: "Girl Group" },
+  { id: "6uJf2IT2Zh8", artist: "Red Velvet", aliases: ["rv"], title: "Peek-A-Boo", titleAliases: ["peek a boo"], duration: 192, year: 2017, gen: "3e", type: "Girl Group" },
+  { id: "J-wFp43XOrA", artist: "SEVENTEEN", aliases: ["svt", "17"], title: "VERY NICE", titleAliases: ["aju nice"], duration: 230, year: 2016, gen: "3e", type: "Boy Group" },
+  { id: "gRnuFC4Ualw", artist: "SEVENTEEN", aliases: ["svt", "17"], title: "HOT", titleAliases: [], duration: 208, year: 2022, gen: "3e", type: "Boy Group" },
+  { id: "Z8j_XEn9b_8", artist: "CL", aliases: ["lee chaerin"], title: "HELLO BITCHES", titleAliases: [], duration: 179, year: 2015, gen: "2e", type: "Solo" },
+
+  // ==========================================
+  // AJOUTS — 4e & 5e GÉNÉRATION
+  // ==========================================
+  { id: "X-uJtV8ScYk", artist: "Stray Kids", aliases: ["skz"], title: "Back Door", titleAliases: [], duration: 198, year: 2020, gen: "4e", type: "Boy Group" },
+  { id: "EaswWiwMVs8", artist: "Stray Kids", aliases: ["skz"], title: "Thunderous", titleAliases: ["sorikkun"], duration: 202, year: 2021, gen: "4e", type: "Boy Group" },
+  { id: "jYSlpC6Ud2A", artist: "Stray Kids", aliases: ["skz"], title: "CASE 143", titleAliases: [], duration: 215, year: 2022, gen: "4e", type: "Boy Group" },
+  { id: "2HcVZm_4qAI", artist: "ATEEZ", aliases: [], title: "HALAZIA", titleAliases: [], duration: 211, year: 2022, gen: "4e", type: "Boy Group" },
+  { id: "e_S9VvJM1PI", artist: "ATEEZ", aliases: [], title: "Guerrilla", titleAliases: [], duration: 230, year: 2022, gen: "4e", type: "Boy Group" },
+  { id: "ZeerrnuLi5E", artist: "aespa", aliases: [], title: "Black Mamba", titleAliases: [], duration: 229, year: 2020, gen: "4e", type: "Girl Group" },
+  { id: "nFYwcndNuOY", artist: "aespa", aliases: [], title: "Armageddon", titleAliases: [], duration: 205, year: 2024, gen: "4e", type: "Girl Group" },
+  { id: "jWQx2f-CErU", artist: "aespa", aliases: [], title: "Whiplash", titleAliases: [], duration: 185, year: 2024, gen: "4e", type: "Girl Group" },
+  { id: "4vbDFu0PUew", artist: "LE SSERAFIM", aliases: ["lsfm", "lesserafim"], title: "FEARLESS", titleAliases: [], duration: 194, year: 2022, gen: "4e", type: "Girl Group" },
+  { id: "UBURTj20HXI", artist: "LE SSERAFIM", aliases: ["lsfm", "lesserafim"], title: "UNFORGIVEN", titleAliases: [], duration: 203, year: 2023, gen: "4e", type: "Girl Group" },
+  { id: "js1CtxSY38I", artist: "NewJeans", aliases: ["nwjns"], title: "Attention", titleAliases: [], duration: 262, year: 2022, gen: "4e", type: "Girl Group" },
+  { id: "sVTy_wmn5SU", artist: "NewJeans", aliases: ["nwjns"], title: "OMG", titleAliases: [], duration: 223, year: 2023, gen: "4e", type: "Girl Group" }
 ];
