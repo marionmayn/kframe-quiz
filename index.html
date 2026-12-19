@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>K-Pop Party Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>K-Pop Party Hub</h1>
+      <p>Choisis un mode de jeu pour lancer la soirée.</p>
+      <div class="badge-db" id="dbCount">Base musicale : chargement...</div>
+    </header>
+
+    <main class="grid">
+      <!-- Jeu 1 : K-Frame Quiz -->
+      <article class="card active">
+        <div class="card-top">
+          <span class="card-icon">🎬</span>
+          <span class="status ready">Jouable</span>
+        </div>
+        <h2>K-Frame Quiz</h2>
+        <p>Devine l'artiste et le titre du MV le plus vite possible à partir d'un extrait visuel ou d'une frame tirée du clip.</p>
+        <a href="games/kframe.html" class="btn btn-primary">Lancer K-Frame Quiz</a>
+      </article>
+
+      <!-- Jeu 2 : Je reste / Je pars -->
+      <article class="card soon">
+        <div class="card-top">
+          <span class="card-icon">🚪</span>
+          <span class="status soon">Bientôt</span>
+        </div>
+        <h2>Je reste / Je pars</h2>
+        <p>Façon TikTok : des clips s'enchaînent, choisis instantanément si tu restes dans la pièce ou si tu sors selon tes goûts.</p>
+        <span class="btn btn-disabled">En préparation</span>
+      </article>
+
+      <!-- Jeu 3 : Save One Song -->
+      <article class="card soon">
+        <div class="card-top">
+          <span class="card-icon">⚔️</span>
+          <span class="status soon">Bientôt</span>
+        </div>
+        <h2>Save One Song</h2>
+        <p>Deux morceaux s'affrontent : tu ne peux en sauver qu'un seul. Jouable en solo, en mode télépathie à deux ou aux votes.</p>
+        <span class="btn btn-disabled">En préparation</span>
+      </article>
+
+      <!-- Jeu 4 : Blind Ranking Top 10 -->
+      <article class="card soon">
+        <div class="card-top">
+          <span class="card-icon">🏆</span>
+          <span class="status soon">Bientôt</span>
+        </div>
+        <h2>Blind Ranking Top 10</h2>
+        <p>Classe 10 titres de 1 à 10 sans savoir lesquels vont tomber ensuite, puis compare ton score de compatibilité avec tes amis.</p>
+        <span class="btn btn-disabled">En préparation</span>
+      </article>
+    </main>
+
+    <footer>
+      <p>Outil admin : <a href="verif.html">Vérifier les clips (verif.html)</a></p>
+    </footer>
+  </div>
+
+  <script src="clips.js"></script>
+  <script>
+    const count = (window.KPOP_CLIPS || []).length;
+    document.getElementById("dbCount").textContent = `Base musicale active : ${count} clips`;
+  </script>
+</body>
+</html>
