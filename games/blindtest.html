@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- QRCode.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         tailwind.config = {
@@ -77,7 +78,7 @@
 <body class="antialiased selection:bg-pink-500 selection:text-white">
 
     <!-- Container principal -->
-    <div class="max-w-4xl mx-auto px-4 py-5 sm:py-8 flex flex-col gap-5">
+    <div class="max-w-6xl mx-auto px-4 py-5 sm:py-8 flex flex-col gap-5">
 
         <!-- Header -->
         <header class="flex items-center justify-between gap-3">
@@ -93,7 +94,7 @@
                     <h1 class="font-display font-bold text-xl sm:text-2xl tracking-tight text-white leading-none">
                         BLIND <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">TEST</span>
                     </h1>
-                    <p class="text-xs text-zinc-400 mt-0.5">Multi-joueurs • TV / PC + Téléphones</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Multi-joueurs • 30 manches • 30s max</p>
                 </div>
             </div>
 
@@ -103,8 +104,7 @@
         </header>
 
         <!-- ÉCRAN 1 : Choix du rôle (Hôte vs Joueur) -->
-        <section id="roleScreen" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-            <!-- Carte Hôte (PC / TV) -->
+        <section id="roleScreen" class="max-w-4xl mx-auto w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
             <button id="createRoomBtn" type="button" class="text-left p-6 rounded-2xl bg-zinc-900/90 border border-purple-500/30 hover:border-purple-400 transition neon-border flex flex-col gap-3 group">
                 <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center group-hover:scale-105 transition">
                     <i class="ph-duotone ph-television text-3xl"></i>
@@ -118,7 +118,6 @@
                 </span>
             </button>
 
-            <!-- Carte Joueur (Téléphone) -->
             <button id="showJoinBtn" type="button" class="text-left p-6 rounded-2xl bg-zinc-900/90 border border-pink-500/30 hover:border-pink-400 transition neon-border flex flex-col gap-3 group">
                 <div class="w-12 h-12 rounded-xl bg-pink-500/20 text-pink-400 flex items-center justify-center group-hover:scale-105 transition">
                     <i class="ph-duotone ph-device-mobile text-3xl"></i>
@@ -156,12 +155,12 @@
         <!-- ÉCRAN 3 : VUE HÔTE (TV / PC) -->
         <section id="hostScreen" class="hidden flex flex-col gap-4">
 
-            <!-- Lobby Hôte : Code + QR Code + Liste des joueurs -->
-            <div id="hostLobbyPanel" class="bg-zinc-900/90 border border-purple-500/30 rounded-2xl p-6 neon-border grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <!-- Lobby Hôte -->
+            <div id="hostLobbyPanel" class="max-w-4xl mx-auto w-full bg-zinc-900/90 border border-purple-500/30 rounded-2xl p-6 neon-border grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                 <div class="flex flex-col items-center text-center gap-3">
                     <p class="text-xs uppercase tracking-widest text-zinc-400 font-semibold">Scannez pour rejoindre</p>
-                    <div class="p-3 bg-white rounded-2xl shadow-lg">
-                        <div id="qrCodeBox" class="w-40 h-40 flex items-center justify-center"></div>
+                    <div class="p-4 bg-white rounded-2xl shadow-lg">
+                        <div id="qrCodeBox" class="w-56 h-56 flex items-center justify-center"></div>
                     </div>
                     <div class="px-5 py-2 rounded-xl bg-zinc-950 border border-zinc-800">
                         <span class="text-xs text-zinc-500 mr-2">CODE</span>
@@ -182,7 +181,7 @@
 
                     <button id="hostStartGameBtn" type="button" class="btn-gradient w-full py-3.5 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2">
                         <i class="ph-bold ph-play"></i>
-                        <span>Lancer la partie</span>
+                        <span>Lancer la partie (30 manches)</span>
                     </button>
                     <p class="text-[11px] text-zinc-500">
                         Cliquer sur "Lancer la partie" autorise la lecture audio YouTube sur ce navigateur.
@@ -190,52 +189,89 @@
                 </div>
             </div>
 
-            <!-- Jeu Hôte en cours -->
-            <div id="hostGamePanel" class="hidden flex flex-col gap-4">
-                <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 neon-border flex flex-col items-center text-center gap-4">
-                    <div class="flex items-center justify-between w-full text-xs text-zinc-400">
-                        <span id="hostRoundLabel" class="font-semibold text-purple-300">Manche 1</span>
-                        <span id="hostStatusLabel" class="px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 font-medium">Lecture en cours...</span>
+            <!-- Jeu Hôte en cours (2 colonnes : Jeu + Historique sur le côté) -->
+            <div id="hostGamePanel" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+
+                <!-- Colonne principale (Jeu + Scoreboard) -->
+                <div class="lg:col-span-2 flex flex-col gap-4">
+                    <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 neon-border flex flex-col items-center text-center gap-4">
+                        <div class="flex items-center justify-between w-full text-xs text-zinc-400">
+                            <span id="hostRoundLabel" class="font-display font-bold text-sm text-purple-300">Manche 1 / 30</span>
+                            <div class="flex items-center gap-2">
+                                <span id="hostTimerBadge" class="px-2.5 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-white font-mono font-bold">30s</span>
+                                <span id="hostStatusLabel" class="px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 font-medium">Lecture...</span>
+                            </div>
+                        </div>
+
+                        <!-- Barre de progression Timer 30s -->
+                        <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+                            <div id="hostTimerBar" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300" style="width: 100%;"></div>
+                        </div>
+
+                        <!-- Égaliseur visuel -->
+                        <div id="equalizerBox" class="flex items-end justify-center gap-1.5 h-14 my-1">
+                            <div class="eq-bar" style="animation-delay:0.0s"></div>
+                            <div class="eq-bar" style="animation-delay:0.2s"></div>
+                            <div class="eq-bar" style="animation-delay:0.4s"></div>
+                            <div class="eq-bar" style="animation-delay:0.1s"></div>
+                            <div class="eq-bar" style="animation-delay:0.3s"></div>
+                            <div class="eq-bar" style="animation-delay:0.5s"></div>
+                        </div>
+
+                        <!-- Révélation de la réponse -->
+                        <div id="hostRevealBox" class="hidden w-full p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                            <p class="text-xs uppercase tracking-wider text-emerald-400 font-bold">Réponse</p>
+                            <h3 id="hostRevealTitle" class="font-display font-bold text-2xl text-white mt-1"></h3>
+                            <p id="hostRevealMeta" class="text-xs text-zinc-400 mt-1"></p>
+                            <p id="hostAutoNextText" class="text-xs text-emerald-300 font-medium mt-2"></p>
+                        </div>
+
+                        <!-- Contrôles Hôte -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+                            <button id="hostReplayBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                                <i class="ph-bold ph-play-pause"></i> Relancer / Pause
+                            </button>
+                            <button id="hostRevealBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-pink-500/20 border border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center gap-1.5">
+                                <i class="ph-bold ph-eye"></i> Révéler
+                            </button>
+                            <button id="hostNextBtn" type="button" class="btn-gradient px-5 py-2.5 rounded-xl text-white text-xs font-bold flex items-center gap-1.5">
+                                <span>Suivant</span> <i class="ph-bold ph-arrow-right"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Égaliseur visuel -->
-                    <div id="equalizerBox" class="flex items-end justify-center gap-1.5 h-14 my-2">
-                        <div class="eq-bar" style="animation-delay:0.0s"></div>
-                        <div class="eq-bar" style="animation-delay:0.2s"></div>
-                        <div class="eq-bar" style="animation-delay:0.4s"></div>
-                        <div class="eq-bar" style="animation-delay:0.1s"></div>
-                        <div class="eq-bar" style="animation-delay:0.3s"></div>
-                        <div class="eq-bar" style="animation-delay:0.5s"></div>
-                    </div>
-
-                    <!-- Révélation de la réponse -->
-                    <div id="hostRevealBox" class="hidden w-full p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                        <p class="text-xs uppercase tracking-wider text-emerald-400 font-bold">Réponse</p>
-                        <h3 id="hostRevealTitle" class="font-display font-bold text-2xl text-white mt-1"></h3>
-                        <p id="hostRevealMeta" class="text-xs text-zinc-400 mt-1"></p>
-                    </div>
-
-                    <!-- Contrôles Hôte -->
-                    <div class="flex flex-wrap items-center justify-center gap-2 w-full">
-                        <button id="hostReplayBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold flex items-center gap-1.5">
-                            <i class="ph-bold ph-play-pause"></i> Relancer / Pause
-                        </button>
-                        <button id="hostRevealBtn" type="button" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-pink-500/20 border border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center gap-1.5">
-                            <i class="ph-bold ph-eye"></i> Révéler
-                        </button>
-                        <button id="hostNextBtn" type="button" class="btn-gradient px-5 py-2.5 rounded-xl text-white text-xs font-bold flex items-center gap-1.5">
-                            <span>Manche suivante</span> <i class="ph-bold ph-arrow-right"></i>
-                        </button>
+                    <!-- Classement en direct -->
+                    <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5">
+                        <h3 class="font-display font-bold text-sm text-zinc-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <i class="ph-fill ph-trophy text-yellow-400"></i> Classement en direct
+                        </h3>
+                        <div id="hostScoreboard" class="flex flex-col gap-2"></div>
                     </div>
                 </div>
 
-                <!-- Classement en direct -->
-                <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5">
-                    <h3 class="font-display font-bold text-sm text-zinc-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                        <i class="ph-fill ph-trophy text-yellow-400"></i> Classement en direct
+                <!-- Colonne de droite : Historique des titres trouvés -->
+                <aside class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 flex flex-col gap-3 max-h-[540px]">
+                    <h3 class="font-display font-bold text-sm text-zinc-300 uppercase tracking-wider flex items-center gap-2">
+                        <i class="ph-fill ph-clock-counter-clockwise text-purple-400"></i> Historique (<span id="historyCount">0</span>)
                     </h3>
-                    <div id="hostScoreboard" class="flex flex-col gap-2"></div>
+                    <div id="hostHistoryList" class="flex flex-col gap-2 overflow-y-auto pr-1 text-xs">
+                        <p class="text-zinc-500 italic">Les titres révélés apparaîtront ici...</p>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Écran Final Hôte (Podium) -->
+            <div id="hostFinalPanel" class="hidden max-w-2xl mx-auto w-full bg-zinc-900/90 border border-purple-500/40 rounded-2xl p-8 neon-border text-center flex flex-col gap-6">
+                <div>
+                    <i class="ph-duotone ph-trophy text-6xl text-yellow-400"></i>
+                    <h2 class="font-display font-bold text-3xl text-white mt-2">Classement Final</h2>
+                    <p class="text-sm text-zinc-400 mt-1">Fin des 30 manches !</p>
                 </div>
+                <div id="hostFinalScoreboard" class="flex flex-col gap-2 text-left"></div>
+                <button id="hostRestartBtn" type="button" class="btn-gradient w-full py-3.5 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                    <span>Rejouer une partie</span>
+                </button>
             </div>
         </section>
 
@@ -243,10 +279,16 @@
         <section id="playerScreen" class="hidden max-w-md mx-auto w-full flex flex-col gap-4">
             <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 neon-border flex flex-col gap-4">
                 <div class="flex items-center justify-between">
-                    <span id="playerNameDisplay" class="font-display font-bold text-white text-lg">Joueur</span>
-                    <span class="px-3 py-1 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-300 font-bold text-sm">
-                        <span id="playerScoreDisplay">0</span> pts
-                    </span>
+                    <div class="flex flex-col">
+                        <span id="playerNameDisplay" class="font-display font-bold text-white text-lg">Joueur</span>
+                        <span id="playerRoundDisplay" class="text-xs text-zinc-400">En attente...</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="playerTimerBadge" class="hidden px-2.5 py-1 rounded-xl bg-zinc-800 border border-zinc-700 text-white font-mono text-xs font-bold">30s</span>
+                        <span class="px-3 py-1 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-300 font-bold text-sm">
+                            <span id="playerScoreDisplay">0</span> pts
+                        </span>
+                    </div>
                 </div>
 
                 <div id="playerWaitBox" class="py-8 text-center flex flex-col items-center gap-2">
@@ -276,7 +318,7 @@
 
     </div>
 
-    <!-- Lecteur YouTube caché (utilisé uniquement par l'Hôte) -->
+    <!-- Lecteur YouTube caché (Hôte uniquement) -->
     <div id="hiddenYtWrap"><div id="ytPlayer"></div></div>
 
     <!-- Base de données partagée -->
@@ -302,6 +344,9 @@
         const db = getDatabase(app);
 
         const KPOP_CLIPS = Array.isArray(window.KPOP_CLIPS) ? window.KPOP_CLIPS : [];
+        const MAX_ROUNDS = 30;
+        const ROUND_DURATION = 30; // secondes
+        const REVEAL_DELAY = 5;    // secondes avant passage auto
 
         // === NORMALISATION + LEVENSHTEIN ===
         function normalizeText(str) {
@@ -366,6 +411,14 @@
         let usedClipIds = [];
         let recentArtists = [];
         let roundNumber = 0;
+        let roundStatus = 'lobby';
+        let roundHistory = [];
+        let currentPlayers = [];
+
+        // Timers
+        let hostTimerInterval = null;
+        let hostAutoNextInterval = null;
+        let playerTimerInterval = null;
 
         // État local joueur
         let pFoundArtist = false;
@@ -426,6 +479,11 @@
             return chosen;
         }
 
+        function clearHostTimers() {
+            if (hostTimerInterval) { clearInterval(hostTimerInterval); hostTimerInterval = null; }
+            if (hostAutoNextInterval) { clearInterval(hostAutoNextInterval); hostAutoNextInterval = null; }
+        }
+
         // === CRÉATION DE SALLE (HÔTE) ===
         document.getElementById('createRoomBtn').addEventListener('click', async () => {
             if (!KPOP_CLIPS.length) {
@@ -438,17 +496,18 @@
             document.getElementById('hostRoomCode').textContent = roomCode;
             roomHeaderBadge.classList.remove('hidden');
 
-const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
-const qrBox = document.getElementById('qrCodeBox');
-qrBox.innerHTML = '';
-new QRCode(qrBox, {
-    text: joinUrl,
-    width: 160,
-    height: 160,
-    colorDark: "#000000",
-    colorLight: "#ffffff",
-    correctLevel: QRCode.CorrectLevel.H
-});
+            const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+            const qrBox = document.getElementById('qrCodeBox');
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, {
+                text: joinUrl,
+                width: 220,
+                height: 220,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
             await set(ref(db, `rooms/${roomCode}`), {
                 status: 'lobby',
                 round: 0,
@@ -460,12 +519,46 @@ new QRCode(qrBox, {
             listenHostRoom();
         });
 
+        function renderScoreboard(containerId, list) {
+            const el = document.getElementById(containerId);
+            el.innerHTML = list.map((p, idx) => `
+                <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-zinc-950/80 border border-zinc-800">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-xs font-bold ${idx === 0 ? 'text-yellow-400' : idx === 1 ? 'text-zinc-300' : idx === 2 ? 'text-amber-600' : 'text-zinc-500'}">#${idx + 1}</span>
+                        <span class="font-semibold text-white text-sm">${p.name}</span>
+                        ${roundStatus === 'playing' && p.foundRound === roundNumber && roundNumber > 0 ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400">✓ Trouvé</span>' : ''}
+                    </div>
+                    <span class="font-display font-bold text-pink-400">${p.score || 0} pts</span>
+                </div>
+            `).join('');
+        }
+
+        function renderHistory() {
+            document.getElementById('historyCount').textContent = roundHistory.length;
+            const listEl = document.getElementById('hostHistoryList');
+            if (!roundHistory.length) {
+                listEl.innerHTML = `<p class="text-zinc-500 italic">Les titres révélés apparaîtront ici...</p>`;
+                return;
+            }
+            listEl.innerHTML = [...roundHistory].reverse().map(item => `
+                <div class="p-2.5 rounded-xl bg-zinc-950/80 border border-zinc-800 flex flex-col gap-0.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-mono text-purple-400">#${item.round}</span>
+                        ${item.firstFinder ? `<span class="text-[10px] text-emerald-400">⚡ ${item.firstFinder}</span>` : `<span class="text-[10px] text-zinc-500">Personne</span>`}
+                    </div>
+                    <span class="font-semibold text-white truncate">${item.artist}</span>
+                    <span class="text-zinc-400 truncate">${item.title}</span>
+                </div>
+            `).join('');
+        }
+
         function listenHostRoom() {
             const playersRef = ref(db, `rooms/${roomCode}/players`);
             onValue(playersRef, (snap) => {
                 const data = snap.val() || {};
                 const list = Object.entries(data).map(([id, p]) => ({ id, ...p }));
                 list.sort((a, b) => (b.score || 0) - (a.score || 0));
+                currentPlayers = list;
 
                 document.getElementById('hostPlayerCount').textContent = list.length;
                 const lobbyEl = document.getElementById('hostLobbyPlayers');
@@ -477,47 +570,145 @@ new QRCode(qrBox, {
                     ).join('');
                 }
 
-                const scoreEl = document.getElementById('hostScoreboard');
-                scoreEl.innerHTML = list.map((p, idx) => `
-                    <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-zinc-950/80 border border-zinc-800">
-                        <div class="flex items-center gap-3">
-                            <span class="font-mono text-xs font-bold ${idx === 0 ? 'text-yellow-400' : 'text-zinc-500'}">#${idx + 1}</span>
-                            <span class="font-semibold text-white text-sm">${p.name}</span>
-                            ${p.foundRound === roundNumber && roundNumber > 0 ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400">✓ Trouvé</span>' : ''}
-                        </div>
-                        <span class="font-display font-bold text-pink-400">${p.score || 0} pts</span>
-                    </div>
-                `).join('');
+                renderScoreboard('hostScoreboard', list);
+
+                // Auto-révélation si TOUS les joueurs ont trouvé sur la manche en cours
+                if (roundStatus === 'playing' && roundNumber > 0 && list.length > 0) {
+                    const everyoneFound = list.every(p => p.foundRound === roundNumber);
+                    if (everyoneFound) {
+                        revealHostRound(true);
+                    }
+                }
             });
         }
 
         async function startHostRound() {
+            clearHostTimers();
+            if (roundNumber >= MAX_ROUNDS) {
+                finishGame();
+                return;
+            }
+
             currentClip = pickNextClip();
             roundNumber++;
+            roundStatus = 'playing';
             const clipIndex = KPOP_CLIPS.findIndex(c => c.id === currentClip.id);
             const startSec = Math.min(45, Math.floor((currentClip.duration || 180) / 4));
+            const roundEndsAt = Date.now() + ROUND_DURATION * 1000;
 
             document.getElementById('hostLobbyPanel').classList.add('hidden');
+            document.getElementById('hostFinalPanel').classList.add('hidden');
             document.getElementById('hostGamePanel').classList.remove('hidden');
             document.getElementById('hostRevealBox').classList.add('hidden');
-            document.getElementById('hostRoundLabel').textContent = `Manche ${roundNumber}`;
+            document.getElementById('hostRoundLabel').textContent = `Manche ${roundNumber} / ${MAX_ROUNDS}`;
             document.getElementById('hostStatusLabel').textContent = "Lecture en cours...";
             document.getElementById('equalizerBox').classList.remove('eq-paused');
 
             await update(ref(db, `rooms/${roomCode}`), {
                 status: 'playing',
                 round: roundNumber,
-                clipIndex: clipIndex
+                clipIndex: clipIndex,
+                roundEndsAt: roundEndsAt
             });
+            await set(ref(db, `rooms/${roomCode}/roundWinners/${roundNumber}`), 0);
 
             if (ytReady && ytPlayer) {
                 ytPlayer.unMute();
                 ytPlayer.loadVideoById({ videoId: currentClip.id, startSeconds: startSec });
             }
+
+            // Timer 30s
+            let timeLeft = ROUND_DURATION;
+            const timerBadge = document.getElementById('hostTimerBadge');
+            const timerBar = document.getElementById('hostTimerBar');
+            timerBadge.textContent = `${timeLeft}s`;
+            timerBar.style.width = '100%';
+
+            hostTimerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    timerBadge.textContent = `0s`;
+                    timerBar.style.width = '0%';
+                    clearInterval(hostTimerInterval);
+                    hostTimerInterval = null;
+                    if (roundStatus === 'playing') revealHostRound(false);
+                } else {
+                    timerBadge.textContent = `${timeLeft}s`;
+                    timerBar.style.width = `${(timeLeft / ROUND_DURATION) * 100}%`;
+                }
+            }, 1000);
+        }
+
+        async function revealHostRound(allFound) {
+            if (!currentClip || roundStatus !== 'playing') return;
+            roundStatus = 'reveal';
+            clearHostTimers();
+
+            await update(ref(db, `rooms/${roomCode}`), { status: 'reveal' });
+
+            const firstFinder = currentPlayers.find(p => p.foundRound === roundNumber)?.name || null;
+            roundHistory.push({
+                round: roundNumber,
+                artist: currentClip.artist,
+                title: currentClip.title,
+                firstFinder
+            });
+            renderHistory();
+
+            document.getElementById('hostStatusLabel').textContent = allFound ? "Tout le monde a trouvé !" : "Temps écoulé !";
+            document.getElementById('hostRevealTitle').textContent = `${currentClip.artist} — ${currentClip.title}`;
+            document.getElementById('hostRevealMeta').textContent = currentClip.year ? `Sorti en ${currentClip.year}${currentClip.gen ? ' (' + currentClip.gen + ' gen)' : ''}` : '';
+            document.getElementById('hostRevealBox').classList.remove('hidden');
+            document.getElementById('equalizerBox').classList.add('eq-paused');
+
+            // Passage auto après REVEAL_DELAY secondes
+            let countdown = REVEAL_DELAY;
+            const autoEl = document.getElementById('hostAutoNextText');
+            const isLast = roundNumber >= MAX_ROUNDS;
+            autoEl.textContent = isLast ? `Classement final dans ${countdown}s...` : `Manche suivante dans ${countdown}s...`;
+
+            hostAutoNextInterval = setInterval(() => {
+                countdown--;
+                if (countdown <= 0) {
+                    clearInterval(hostAutoNextInterval);
+                    hostAutoNextInterval = null;
+                    if (isLast) finishGame();
+                    else startHostRound();
+                } else {
+                    autoEl.textContent = isLast ? `Classement final dans ${countdown}s...` : `Manche suivante dans ${countdown}s...`;
+                }
+            }, 1000);
+        }
+
+        async function finishGame() {
+            clearHostTimers();
+            roundStatus = 'finished';
+            if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+            await update(ref(db, `rooms/${roomCode}`), { status: 'finished' });
+            document.getElementById('hostGamePanel').classList.add('hidden');
+            document.getElementById('hostFinalPanel').classList.remove('hidden');
+            renderScoreboard('hostFinalScoreboard', currentPlayers);
+        }
+
+        async function restartGame() {
+            roundNumber = 0;
+            usedClipIds = [];
+            recentArtists = [];
+            roundHistory = [];
+            renderHistory();
+            const resets = {};
+            currentPlayers.forEach(p => {
+                resets[`rooms/${roomCode}/players/${p.id}/score`] = 0;
+                resets[`rooms/${roomCode}/players/${p.id}/foundRound`] = 0;
+            });
+            await update(ref(db), resets);
+            startHostRound();
         }
 
         document.getElementById('hostStartGameBtn').addEventListener('click', startHostRound);
         document.getElementById('hostNextBtn').addEventListener('click', startHostRound);
+        document.getElementById('hostRevealBtn').addEventListener('click', () => revealHostRound(false));
+        document.getElementById('hostRestartBtn').addEventListener('click', restartGame);
 
         document.getElementById('hostReplayBtn').addEventListener('click', () => {
             if (!ytReady || !ytPlayer) return;
@@ -531,16 +722,6 @@ new QRCode(qrBox, {
                 ytPlayer.playVideo();
                 eq.classList.remove('eq-paused');
             }
-        });
-
-        document.getElementById('hostRevealBtn').addEventListener('click', async () => {
-            if (!currentClip) return;
-            await update(ref(db, `rooms/${roomCode}`), { status: 'reveal' });
-            document.getElementById('hostStatusLabel').textContent = "Révélé";
-            document.getElementById('hostRevealTitle').textContent = `${currentClip.artist} — ${currentClip.title}`;
-            document.getElementById('hostRevealMeta').textContent = currentClip.year ? `Sorti en ${currentClip.year}${currentClip.gen ? ' (' + currentClip.gen + ' gen)' : ''}` : '';
-            document.getElementById('hostRevealBox').classList.remove('hidden');
-            document.getElementById('equalizerBox').classList.add('eq-paused');
         });
 
         // === REJOINDRE LA SALLE (TÉLÉPHONE) ===
@@ -587,8 +768,13 @@ new QRCode(qrBox, {
                 const room = snap.val();
                 if (!room) return;
 
+                const roundEl = document.getElementById('playerRoundDisplay');
+                const timerBadge = document.getElementById('playerTimerBadge');
+
                 if (room.status === 'playing' && room.clipIndex >= 0) {
                     currentClip = KPOP_CLIPS[room.clipIndex];
+                    roundEl.textContent = `Manche ${room.round} / ${MAX_ROUNDS}`;
+
                     if (room.round !== pCurrentRound) {
                         pCurrentRound = room.round;
                         pFoundArtist = false;
@@ -599,12 +785,32 @@ new QRCode(qrBox, {
                         document.getElementById('playerSubmitBtn').disabled = false;
                         document.getElementById('playerFeedback').classList.add('hidden');
                     }
+
+                    // Timer synchro côté joueur
+                    if (playerTimerInterval) clearInterval(playerTimerInterval);
+                    timerBadge.classList.remove('hidden');
+                    const tick = () => {
+                        const left = Math.max(0, Math.ceil(((room.roundEndsAt || 0) - Date.now()) / 1000));
+                        timerBadge.textContent = `${left}s`;
+                    };
+                    tick();
+                    playerTimerInterval = setInterval(tick, 500);
+
                     document.getElementById('playerWaitBox').classList.add('hidden');
                     document.getElementById('playerInputBox').classList.remove('hidden');
                 } else if (room.status === 'reveal') {
+                    if (playerTimerInterval) clearInterval(playerTimerInterval);
+                    timerBadge.classList.add('hidden');
                     document.getElementById('playerWaitBox').classList.remove('hidden');
                     document.getElementById('playerInputBox').classList.add('hidden');
-                    document.getElementById('playerWaitText').textContent = "Manche terminée ! Regarde l'écran principal.";
+                    document.getElementById('playerWaitText').textContent = "Réponse affichée sur l'écran ! Manche suivante imminent...";
+                } else if (room.status === 'finished') {
+                    if (playerTimerInterval) clearInterval(playerTimerInterval);
+                    timerBadge.classList.add('hidden');
+                    roundEl.textContent = "Partie terminée !";
+                    document.getElementById('playerWaitBox').classList.remove('hidden');
+                    document.getElementById('playerInputBox').classList.add('hidden');
+                    document.getElementById('playerWaitText').textContent = "Regarde le podium final sur l'écran principal !";
                 } else {
                     document.getElementById('playerWaitBox').classList.remove('hidden');
                     document.getElementById('playerInputBox').classList.add('hidden');
@@ -651,7 +857,19 @@ new QRCode(qrBox, {
                 const pRef = ref(db, `rooms/${roomCode}/players/${playerId}`);
                 const snap = await get(pRef);
                 const curScore = (snap.val()?.score || 0);
-                const bonus = (hitArtist ? 50 : 0) + (hitTitle ? 50 : 0);
+                let bonus = (hitArtist ? 50 : 0) + (hitTitle ? 50 : 0);
+                let speedMsg = '';
+
+                if (pFoundArtist && pFoundTitle) {
+                    const winRef = ref(db, `rooms/${roomCode}/roundWinners/${pCurrentRound}`);
+                    const winSnap = await get(winRef);
+                    const rank = (winSnap.val() || 0) + 1;
+                    await set(winRef, rank);
+                    const speedBonus = rank === 1 ? 30 : rank === 2 ? 20 : rank === 3 ? 10 : 0;
+                    bonus += speedBonus;
+                    if (speedBonus > 0) speedMsg = ` (⚡ #${rank} : +${speedBonus} pts rapidité)`;
+                }
+
                 await update(pRef, {
                     score: curScore + bonus,
                     ...(pFoundArtist && pFoundTitle ? { foundRound: pCurrentRound } : {})
@@ -659,7 +877,7 @@ new QRCode(qrBox, {
 
                 if (pFoundArtist && pFoundTitle) {
                     fbEl.className = "text-xs font-bold text-emerald-400 text-center";
-                    fbEl.textContent = `BINGO ! +${bonus} pts 🎉`;
+                    fbEl.textContent = `BINGO ! +${bonus} pts${speedMsg}`;
                     inputEl.disabled = true;
                     document.getElementById('playerSubmitBtn').disabled = true;
                 } else {
