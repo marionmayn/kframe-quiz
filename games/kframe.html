@@ -442,7 +442,9 @@
         let player = null;
         let isPlayerReady = false;
         let currentClip = null;
-        let usedClipIds = [];
+       let usedClipIds = [];
+        let recentArtists = []; // Garde en mémoire les derniers artistes passés
+        const ARTIST_COOLDOWN = 4; // Nb de manches avant qu'un même artiste puisse revenir;
         let viewsLeft = MAX_VIEWS;
         let testedTimestamps = [];
         let hintUsed = false;
@@ -764,15 +766,37 @@
 
         // Choisir un clip aléatoire
         function pickRandomClip() {
-            let available = KPOP_CLIPS.filter(c => !usedClipIds.includes(c.id));
-            if (available.length === 0) {
-                usedClipIds = [];
-                available = [...KPOP_CLIPS];
-            }
-            const chosen = available[Math.floor(Math.random() * available.length)];
-            usedClipIds.push(chosen.id);
-            return chosen;
-        }
+    let available = KPOP_CLIPS.filter(c => !usedClipIds.includes(c.id));
+    if (available.length === 0) {
+        usedClipIds = [];
+        available = [...KPOP_CLIPS];
+    }
+
+    // 1. On privilégie les clips dont l'artiste n'est PAS dans les récents
+    const freshArtistClips = available.filter(c => !recentArtists.includes(c.artist));
+
+    let pool;
+    if (freshArtistClips.length > 0) {
+        pool = freshArtistClips;
+    } else {
+        // Filet de sécurité : si tous les clips restants sont des artistes récents,
+        // on exclut au minimum le tout dernier artiste joué
+        const lastArtist = recentArtists[recentArtists.length - 1];
+        const notLast = available.filter(c => c.artist !== lastArtist);
+        pool = notLast.length > 0 ? notLast : available;
+    }
+
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    usedClipIds.push(chosen.id);
+
+    // Mise à jour de l'historique des artistes récents
+    recentArtists.push(chosen.artist);
+    if (recentArtists.length > ARTIST_COOLDOWN) {
+        recentArtists.shift();
+    }
+
+    return chosen;
+}
 
         function resetRoundUI(clip) {
             currentClip = clip;
