@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -160,7 +161,7 @@
                 <div class="flex flex-col items-center text-center gap-3">
                     <p class="text-xs uppercase tracking-widest text-zinc-400 font-semibold">Scannez pour rejoindre</p>
                     <div class="p-3 bg-white rounded-2xl shadow-lg">
-                        <img id="qrCodeImg" src="" alt="QR Code" class="w-40 h-40">
+                        <div id="qrCodeBox" class="w-40 h-40 flex items-center justify-center"></div>
                     </div>
                     <div class="px-5 py-2 rounded-xl bg-zinc-950 border border-zinc-800">
                         <span class="text-xs text-zinc-500 mr-2">CODE</span>
@@ -437,9 +438,17 @@
             document.getElementById('hostRoomCode').textContent = roomCode;
             roomHeaderBadge.classList.remove('hidden');
 
-            const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
-            document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinUrl)}`;
-
+const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
+const qrBox = document.getElementById('qrCodeBox');
+qrBox.innerHTML = '';
+new QRCode(qrBox, {
+    text: joinUrl,
+    width: 160,
+    height: 160,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+});
             await set(ref(db, `rooms/${roomCode}`), {
                 status: 'lobby',
                 round: 0,
