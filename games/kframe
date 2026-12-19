@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>K-Frame Quiz — K-Pop Party Hub</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { color: var(--text); }
+    .hud {
+      display: flex;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .hud span {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 99px;
+    }
+
+    /* Zone de réponse au-dessus de la vidéo */
+    .answer-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .answer-row input {
+      flex: 1;
+      min-width: 220px;
+      background: #0d0d16;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+    }
+    .answer-row input:focus {
+      border-color: var(--accent);
+    }
+    .btn-submit {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-skip {
+      background: #232336;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .feedback {
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-height: 22px;
+    }
+    .feedback.ok { color: #4ade80; }
+    .feedback.warn { color: #fbbf24; }
+    .feedback.bad { color: #f87171; }
+
+    /* Lecteur vidéo juste en dessous */
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .player-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="../index.html" class="back-link">← Retour au Hub</a>
+      <div class="hud">
+        <span id="scoreBox">Score : 0</span>
+        <span id="roundBox">Manche : 1 / 10</span>
+        <span id="statusBox">Artiste ☐ • Titre ☐</span>
+      </div>
+    </div>
+
+    <!-- 1. SAISIE AU-DESSUS DE LA VIDÉO -->
+    <section class="answer-panel">
+      <form class="answer-row" id="guessForm" autocomplete="off">
+        <input type="text" id="guessInput" placeholder="Tape l'artiste ou le titre du MV (fautes légères tolérées)..." autofocus>
+        <button type="submit" class="btn-submit">Valider</button>
+        <button type="button" class="btn-skip" id="skipBtn">Passer / Suivant</button>
+      </form>
+      <div class="feedback" id="feedback">Devine l'artiste et le titre !</div>
+    </section>
+
+    <!-- 2. VIDÉO EN DESSOUS -->
+    <section class="player-wrap">
+      <iframe id="ytPlayer" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </section>
+  </div>
+
+  <script src="../clips.js"></script>
+  <script>
+    // --- 1. Fonctions de normalisation & tolérance aux fautes ---
+    function normalizeText(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "") // enlève les accents
+        .replace(/&/g, "and")
+        .replace(/[^a-z0-9\uac00-\ud7af]/g, ""); // garde lettres, chiffres et hangul
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function isFuzzyMatch(userInput, candidates) {
+      const input = normalizeText(userInput);
+      if (input.length < 2) return false;
+
+      return candidates.some(cand => {
+        const target = normalizeText(cand);
+        if (!target) return false;
+        if (input === target) return true;
+
+        const maxErrors = target.length <= 4 ? 0 : target.length <= 8 ? 1 : 2;
+        return levenshtein(input, target) <= maxErrors;
+      });
+    }
+
+    // --- 2. Logique du jeu ---
+    const allClips = [...(window.KPOP_CLIPS || [])];
+    const TOTAL_ROUNDS = Math.min(10, allClips.length);
+    const playlist = allClips.sort(() => Math.random() - 0.5).slice(0, TOTAL_ROUNDS);
+
+    let currentIndex = 0;
+    let score = 0;
+    let foundArtist = false;
+    let foundTitle = false;
+
+    const guessForm = document.getElementById("guessForm");
+    const guessInput = document.getElementById("guessInput");
+    const skipBtn = document.getElementById("skipBtn");
+    const feedback = document.getElementById("feedback");
+    const scoreBox = document.getElementById("scoreBox");
+    const roundBox = document.getElementById("roundBox");
+    const statusBox = document.getElementById("statusBox");
+    const ytPlayer = document.getElementById("ytPlayer");
+
+    function updateHUD() {
+      scoreBox.textContent = `Score : ${score}`;
+      roundBox.textContent = `Manche : ${Math.min(currentIndex + 1, TOTAL_ROUNDS)} / ${TOTAL_ROUNDS}`;
+      statusBox.textContent = `Artiste ${foundArtist ? "✅" : "☐"} • Titre ${foundTitle ? "✅" : "☐"}`;
+    }
+
+    function loadRound() {
+      if (currentIndex >= TOTAL_ROUNDS) {
+        feedback.className = "feedback ok";
+        feedback.textContent = `Partie terminée ! Score final : ${score} / ${TOTAL_ROUNDS * 2}`;
+        ytPlayer.src = "";
+        guessInput.disabled = true;
+        return;
+      }
+
+      const clip = playlist[currentIndex];
+      foundArtist = false;
+      foundTitle = false;
+      guessInput.value = "";
+      guessInput.disabled = false;
+      guessInput.focus();
+
+      // Démarre à un moment aléatoire entre 20s et 60s
+      const startSec = Math.floor(Math.random() * 40) + 20;
+      ytPlayer.src = `https://www.youtube.com/embed/${clip.id}?start=${startSec}&autoplay=1`;
+
+      feedback.className = "feedback";
+      feedback.textContent = "Devine l'artiste et le titre !";
+      updateHUD();
+    }
+
+    guessForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (currentIndex >= TOTAL_ROUNDS) return;
+
+      const raw = guessInput.value.trim();
+      if (!raw) return;
+
+      const clip = playlist[currentIndex];
+      const artistCandidates = [clip.artist, ...(clip.aliases || [])];
+      const titleCandidates = [clip.title, ...(clip.titleAliases || [])];
+
+      let hitSomething = false;
+
+      if (!foundArtist && isFuzzyMatch(raw, artistCandidates)) {
+        foundArtist = true;
+        score += 1;
+        hitSomething = true;
+        feedback.className = "feedback ok";
+        feedback.textContent = `Artiste trouvé : ${clip.artist} ! (+1)`;
+      }
+
+      if (!foundTitle && isFuzzyMatch(raw, titleCandidates)) {
+        foundTitle = true;
+        score += 1;
+        hitSomething = true;
+        feedback.className = "feedback ok";
+        feedback.textContent = foundArtist
+          ? `Bravo ! ${clip.artist} — ${clip.title} !`
+          : `Titre trouvé : ${clip.title} ! (+1)`;
+      }
+
+      if (!hitSomething) {
+        feedback.className = "feedback bad";
+        feedback.textContent = "Pas tout à fait, essaie encore !";
+      }
+
+      guessInput.value = "";
+      updateHUD();
+
+      if (foundArtist && foundTitle) {
+        setTimeout(() => {
+          currentIndex += 1;
+          loadRound();
+        }, 1200);
+      }
+    });
+
+    skipBtn.addEventListener("click", () => {
+      if (currentIndex >= TOTAL_ROUNDS) return;
+      const clip = playlist[currentIndex];
+      feedback.className = "feedback warn";
+      feedback.textContent = `Réponse : ${clip.artist} — ${clip.title}`;
+      currentIndex += 1;
+      setTimeout(loadRound, 1500);
+    });
+
+    loadRound();
+  </script>
+</body>
+</html>
