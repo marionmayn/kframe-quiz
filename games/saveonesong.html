@@ -668,8 +668,11 @@ function startNextRoundTimer(baseLabel) {
                 </article>
             `).join('');
 
-            cardsGrid.querySelectorAll('.play-one-btn').forEach(btn => {
-                btn.addEventListener('click', () => playCardClip(Number(btn.dataset.play)));
+           cardsGrid.querySelectorAll('.play-one-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (sequenceRunning) return; // empêche de casser la séquence en cours
+                    playCardClip(Number(btn.dataset.play));
+                });
             });
             cardsGrid.querySelectorAll('.save-btn').forEach(btn => {
                 btn.addEventListener('click', () => chooseSongSolo(Number(btn.dataset.save)));
