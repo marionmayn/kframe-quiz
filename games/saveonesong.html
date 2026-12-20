@@ -597,9 +597,35 @@
                 await update(ref(db, `sos_rooms/${roomCode}`), { phase: 'choose_save' });
             }
         }
+        function clearNextRoundTimer() {
+    if (nextRoundTimer) { clearTimeout(nextRoundTimer); nextRoundTimer = null; }
+    if (nextRoundCountdown) { clearInterval(nextRoundCountdown); nextRoundCountdown = null; }
+}
+
+function startNextRoundTimer(baseLabel) {
+    clearNextRoundTimer();
+    let remaining = AUTO_NEXT_SECONDS;
+    const labelSpan = nextRoundBtn.querySelector('span');
+    labelSpan.textContent = `${baseLabel} (${remaining}s)`;
+    nextRoundBtn.classList.remove('hidden');
+
+    nextRoundCountdown = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+            labelSpan.textContent = `${baseLabel} (${remaining}s)`;
+        }
+    }, 1000);
+
+    nextRoundTimer = setTimeout(() => {
+        clearNextRoundTimer();
+        nextRoundBtn.click();
+    }, AUTO_NEXT_SECONDS * 1000);
+}
 
         // === RENDU DES 6 CARTES (Artiste AU-DESSUS, Titre EN-DESSOUS) ===
         function renderRound() {
+            clearNextRoundTimer();
+            cardsGrid.classList.remove('hidden');
             hasChosenThisRound = false;
             nextRoundBtn.classList.add('hidden');
             replaySequenceBtn.classList.add('hidden');
@@ -754,9 +780,10 @@
                 </div>
             `).join('');
 
-            document.getElementById('duoRevealBox').classList.remove('hidden');
-            nextRoundBtn.querySelector('span').textContent = (roundIndex + 1 >= rounds.length) ? 'Voir les scores finaux' : 'Manche suivante';
-            nextRoundBtn.classList.remove('hidden');
+            cardsGrid.classList.add('hidden'); // cache les 6 miniatures pour laisser place aux résultats
+document.getElementById('duoRevealBox').classList.remove('hidden');
+const label = (roundIndex + 1 >= rounds.length) ? 'Voir les scores finaux' : 'Manche suivante';
+startNextRoundTimer(label);
         }
 
         // === LOGIQUE DUO (TÉLÉPHONE) ===
@@ -908,6 +935,7 @@
         replaySequenceBtn.addEventListener('click', playFullSequence);
 
         nextRoundBtn.addEventListener('click', () => {
+            clearNextRoundTimer();
             roundIndex++;
             if (roundIndex >= rounds.length) {
                 stopAllPlayback();
@@ -945,6 +973,8 @@
         document.getElementById('playAgainBtn').addEventListener('click', () => {
             stopAllPlayback();
             showScreen(modeScreen);
+            clearNextRoundTimer(); 
+            cardsGrid.classList.remove('hidden');
         });
     </script>
 </body>
