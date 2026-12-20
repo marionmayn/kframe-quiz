@@ -164,7 +164,7 @@
         <section id="setupScreen" class="hidden max-w-3xl mx-auto w-full bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 sm:p-8 neon-border flex flex-col gap-6 mt-2">
             <div class="text-center">
                 <h2 class="font-display font-bold text-2xl text-white">Choisis un thème</h2>
-                <p id="setupSubtitle" class="text-sm text-zinc-400 mt-1">Les 6 chansons apparaîtront une par une (5 secondes chacune).</p>
+                <p id="setupSubtitle" class="text-sm text-zinc-400 mt-1">Les 6 chansons apparaîtront une par une (8 secondes chacune).</p>
             </div>
 
             <!-- Lobby Duo (QR Code + Joueurs) affiché uniquement en mode Duo Hôte -->
@@ -551,7 +551,7 @@
                             try { e.target.playVideo(); } catch (err) {}
                         },
                         onStateChange: (e) => {
-                            // 1 = PLAYING : on démarre les vraies 5 secondes d'écoute
+                            // 1 = PLAYING : on démarre les vraies 8 secondes d'écoute
                             if (e.data === 1 && !started) {
                                 started = true;
                                 if (clipTimer) clearTimeout(clipTimer);
