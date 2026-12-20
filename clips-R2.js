@@ -1,7 +1,7 @@
 const R2_BASE = "https://pub-a1e3fa1b1fc14fd0905d6525a0e05507.r2.dev/";
 const r2 = (filename) => R2_BASE + encodeURIComponent(filename);
 
-window.KPOP_CLIPS = [
+window.KPOP_CLIPS_R2 = [
   {
     id: "",
     videoUrl: r2("A2O LITE 'NEON' Official Video.webm"),
