@@ -292,7 +292,7 @@
         const db = getDatabase(app);
 
         const ALL_CLIPS = (Array.isArray(window.KPOP_CLIPS_R2) ? window.KPOP_CLIPS_R2 : []).filter(c => !!c.videoUrl);
-        const PREVIEW_SECONDS = 5; // 5 secondes par vidéo !
+        const PREVIEW_SECONDS = 8; //  secondes par vidéo !
 
         // === ÉTAT GLOBAL ===
         let gameMode = 'solo'; // 'solo' | 'duo-host' | 'duo-player'
