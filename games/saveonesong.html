@@ -478,14 +478,53 @@
                 if (typeof onComplete === 'function') onComplete();
             };
 
-            if (clip.videoUrl) {
-                // Mode Cloudflare R2 (MP4 natif, zéro pub)
-                const videoEl = card.querySelector('video.card-video');
-                videoEl.classList.remove('hidden');
-                if (videoEl.src !== clip.videoUrl) videoEl.src = clip.videoUrl;
-                videoEl.currentTime = startAt;
-                videoEl.play().catch(() => {});
-                clipTimer = setTimeout(finishCard, PREVIEW_SECONDS * 1000);
+         if (clip.videoUrl) {
+    const videoEl = card.querySelector('video.card-video');
+    videoEl.classList.remove('hidden');
+    videoEl.muted = false;
+
+    const startPlayback = () => {
+        videoEl.currentTime = startAt;
+        const playPromise = videoEl.play();
+        if (playPromise !== undefined) {
+            playPromise.catch(() => {});
+        }
+    };
+
+    // Démarre le compte à rebours de 5s UNIQUEMENT quand la vidéo + le son tournent vraiment !
+    const onReallyPlaying = () => {
+        videoEl.removeEventListener('playing', onReallyPlaying);
+        if (clipTimer) clearTimeout(clipTimer);
+        clipTimer = setTimeout(finishCard, PREVIEW_SECONDS * 1000);
+    };
+
+    videoEl.addEventListener('playing', onReallyPlaying);
+
+    // Garde-fou de sécurité (10s max si le réseau rame vraiment)
+    clipTimer = setTimeout(finishCard, 10000);
+
+    if (videoEl.src !== clip.videoUrl) {
+        videoEl.src = clip.videoUrl;
+        videoEl.load();
+    }
+
+    // Précharge discrètement la vidéo suivante pendant que celle-ci joue !
+    const nextCard = document.getElementById(`card-${idx + 1}`);
+    const nextClip = rounds[roundIndex][idx + 1];
+    if (nextCard && nextClip && nextClip.videoUrl) {
+        const nextVideo = nextCard.querySelector('video.card-video');
+        if (nextVideo && nextVideo.src !== nextClip.videoUrl) {
+            nextVideo.src = nextClip.videoUrl;
+            nextVideo.preload = 'auto';
+            nextVideo.load();
+        }
+    }
+
+    if (videoEl.readyState >= 3) {
+        startPlayback();
+    } else {
+        videoEl.addEventListener('canplay', startPlayback, { once: true });
+    }
             } else if (clip.id && ytReady) {
                 // Mode YouTube avec garde-fou anti-blocage
                 const ytBox = card.querySelector('.yt-slot');
@@ -580,7 +619,7 @@
                     <!-- Miniature / Vidéo -->
                     <div class="relative aspect-video bg-zinc-950 rounded-xl overflow-hidden">
                         <img src="${getThumb(clip)}" alt="${clip.title}" class="w-full h-full object-cover">
-                        <video class="card-video hidden absolute inset-0 w-full h-full object-cover" playsinline preload="metadata"></video>
+                        <video class="card-video hidden absolute inset-0 w-full h-full object-cover" playsinline preload="auto"></video>
                         <div class="yt-slot hidden absolute inset-0 w-full h-full bg-black"></div>
                         <button type="button" data-play="${idx}" title="Réécouter 5s"
                             class="play-one-btn absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-pink-600 text-white flex items-center justify-center border border-white/20 transition">
