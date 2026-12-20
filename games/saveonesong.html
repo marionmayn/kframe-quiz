@@ -303,6 +303,9 @@
         let sequenceRunning = false;
         let clipTimer = null;
         let hasChosenThisRound = false;
+        let nextRoundTimer = null;
+        let nextRoundCountdown = null;
+        const AUTO_NEXT_SECONDS = 10;
 
         // YouTube API
         let ytPlayer = null;
